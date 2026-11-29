@@ -17,7 +17,7 @@ Claude Code 向けのシステム管理・DevOps スキル集です。デプロ�
 - **`/codex-test`** — ヘッドレス/無人のブラウザ・スモーク/e2e テストを Codex CLI にオフロード。隔離された Playwright ブラウザを操作（必要な場合のみログイン済み Chrome セッションに接続）し、フローが通るまでコードを修正して再実行可能。進捗をストリーミングし、PASS/FAIL の判定と加えた変更を報告。
 - **`/ask-chatgpt-pro`** — ChatGPT のブラウザ UI で利用可能な最強の GPT Pro モデルに相談。重要な仕様、アーキテクチャ/移行判断、比較、ソース付き調査、批評に使い、その後ローカルで検証・適用します。
 - **`/fleet-review`** — 10〜15 体の読み取り専用サブエージェントを並列展開し、コードベース全体をスキャンしてランク付き監査レポートを生成。言語非依存。純粋な計画フェーズ — ファイルは一切変更しない。
-- **`/team`** — エージェントチームを編成して計画書・仕様書・大規模タスクを並列実装。作業を分解し、スコープ付きチームメイトを tmux ペインで起動し、成果物を統合。
+- **`/team`** — エージェントチームを編成して計画書・仕様書・大規模タスクを並列実装。作業を分解し、名前付きサブエージェントをスコープ別に起動し、成果物を統合。
 - **`/finish-translation`** — プロジェクトの i18n フレームワーク（ARB・JSON/i18next・.strings・.xcstrings・gettext・YAML/Rails・Android XML・.resx）を自動検出し、翻訳の伝播・監査・ハードコード文字列検出を実行。
 - **`/ask-grok`** — 既存の X Premium / SuperGrok サブスクリプション（APIキー不要）で Grok（xAI）にリアルタイムの Web・X/Twitter 情報を照会。「最新の〜は？」「速報」「ツールの最新バージョン」「Xで〜について何と言われている？」を公式 Grok CLI 経由で Grok にルーティングし、回答をソースリンク付きでそのまま表示。
 - **`/cdp-chrome`** — Chrome 136+ で Chrome DevTools（CDP）ブラウザ自動化を**無人で**実行。専用のログイン済み Chrome インスタンスに `--browserUrl` で接続するため、「Allow remote debugging?」のネイティブ許可ダイアログが一切出ず、`chrome-devtools-mcp` / Puppeteer / Playwright が接続時にハングしなくなる。`cdp-chrome` ヘルパー（start / reseed / status / config）を同梱。macOS。
@@ -44,6 +44,7 @@ npx skills add zytakeshi/admin-skills@codex-test
 npx skills add zytakeshi/admin-skills@ask-chatgpt-pro
 npx skills add zytakeshi/admin-skills@fleet-review
 npx skills add zytakeshi/admin-skills@team
+npx skills add zytakeshi/admin-skills@claude-context-sync
 npx skills add zytakeshi/admin-skills@finish-translation
 npx skills add zytakeshi/admin-skills@ask-grok
 npx skills add zytakeshi/admin-skills@cdp-chrome
@@ -65,7 +66,8 @@ npx skills add zytakeshi/admin-skills@chief
 | [codex-test](skills/codex-test/) | ヘッドレス/無人のブラウザ・スモーク/e2e テストを Codex CLI にオフロード — Playwright 優先（隔離ブラウザ）、コード修正＆再実行可、PASS/FAIL を報告 |
 | [ask-chatgpt-pro](skills/ask-chatgpt-pro/) | ChatGPT ブラウザ UI の GPT Pro モデルに相談。重要な仕様、アーキテクチャ/移行判断、比較、ソース付き調査、批評に使い、ローカルで検証・適用 |
 | [fleet-review](skills/fleet-review/) | 10〜15 体の読み取り専用サブエージェントを並列展開し、コードベース全体を監査。純粋な計画フェーズで、言語非依存 |
-| [team](skills/team/) | エージェントチームを編成して並列実装。作業分解 → tmux ペインでチームメイト起動 → 成果物統合 |
+| [team](skills/team/) | エージェントチームを編成して並列実装。作業分解 → 名前付きサブエージェントをスコープ別に起動 → 成果物を統合 |
+| [claude-context-sync](skills/claude-context-sync/) | Claude の全体・プロジェクト単位のコンテキストや選択したメモリを Codex 用の安全なメモに一方向で同期 |
 | [finish-translation](skills/finish-translation/) | i18n フレームワークを自動検出し、全ロケールへの翻訳伝播・監査・ハードコード文字列検出を実行 |
 | [ask-grok](skills/ask-grok/) | 公式 Grok CLI（サブスク OAuth、APIキー不要）で Grok（xAI）にリアルタイム Web・X/Twitter 情報を照会 — 最新リリース、速報、Xの反応を、ソースリンク付きでそのまま表示 |
 | [cdp-chrome](skills/cdp-chrome/) | Chrome 136+ で Chrome DevTools（CDP）自動化を無人実行 — `--browserUrl` で専用のログイン済み Chrome に接続し、「Allow remote debugging?」ダイアログを根絶。`cdp-chrome` ヘルパー（start / reseed / status / config）同梱。macOS |
@@ -87,6 +89,7 @@ npx skills add zytakeshi/admin-skills@chief
 - `/ask-chatgpt-pro` — ChatGPT ブラウザ UI の GPT Pro モデルに高リスク判断や調査を相談
 - `/fleet-review` — 10〜15 体の並列サブエージェントでコードベース監査
 - `/team` — エージェントチームを起動してマルチファイルタスクを実装
+- `/claude-context-sync` — 選択した Claude のコンテキストを Codex 用メモに同期
 - `/finish-translation` — 全ロケールの翻訳を同期 / 監査
 - `/ask-grok` — Grok からライブ Web・X 情報を取得し、ソース付きでそのまま表示
 - `/cdp-chrome` — 無人の Chrome DevTools 自動化をセットアップ（専用のログイン済み Chrome、許可ダイアログなし）
