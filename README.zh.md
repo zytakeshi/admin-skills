@@ -17,7 +17,7 @@
 - **`/codex-test`** — 把无头/无人值守的浏览器冒烟或 e2e 测试卸载给 Codex CLI。它驱动隔离的 Playwright 浏览器（仅在需要时接入已登录的 Chrome 会话），可修改代码并重跑直到流程通过，流式推送进度，并报告 PASS/FAIL 结论及所做改动。
 - **`/ask-chatgpt-pro`** — 在 ChatGPT 浏览器界面调用可用的最强 GPT Pro 模型，用于高风险规格、架构/迁移决策、对比、带来源的研究或批判性评审；随后在本地验证并适配结果。
 - **`/fleet-review`** — 派出 10〜15 个只读子代理并行扫描代码库，输出按严重度排序的审计报告。语言无关。纯计划阶段——零文件改动。
-- **`/team`** — 编排代理团队并行实施计划、规格或多文件任务。自动拆解工作、在 tmux 面板里生成带作用域的队员、整合各方输出。
+- **`/team`** — 编排代理团队并行实施计划、规格或多文件任务。自动拆解工作、启动具名且分工明确的子代理、整合各方输出。
 - **`/finish-translation`** — 自动检测项目的 i18n 框架（ARB、JSON/i18next、.strings、.xcstrings、gettext、YAML/Rails、Android XML、.resx），并执行翻译传播、审计或硬编码字符串扫描。
 - **`/ask-grok`** — 用你现有的 X Premium / SuperGrok 订阅（无需 API key）向 Grok（xAI）查询实时 Web 和 X/Twitter 信息。把「最新进展」「突发新闻」「工具最新版本」「X 上大家在聊什么」经官方 Grok CLI 路由给 Grok，并把回答连同来源链接原样展示。
 - **`/cdp-chrome`** — 在 Chrome 136+ 上让 Chrome DevTools（CDP）浏览器自动化**无人值守**运行：连接到一个专用的、已登录的 Chrome 实例（用 `--browserUrl`），从而再也不会弹出「Allow remote debugging?」原生授权框，`chrome-devtools-mcp` / Puppeteer / Playwright 也不再卡在连接处。附带 `cdp-chrome` 辅助脚本（start / reseed / status / config）。仅 macOS。
@@ -44,6 +44,7 @@ npx skills add zytakeshi/admin-skills@codex-test
 npx skills add zytakeshi/admin-skills@ask-chatgpt-pro
 npx skills add zytakeshi/admin-skills@fleet-review
 npx skills add zytakeshi/admin-skills@team
+npx skills add zytakeshi/admin-skills@claude-context-sync
 npx skills add zytakeshi/admin-skills@finish-translation
 npx skills add zytakeshi/admin-skills@ask-grok
 npx skills add zytakeshi/admin-skills@cdp-chrome
@@ -65,7 +66,8 @@ npx skills add zytakeshi/admin-skills@chief
 | [codex-test](skills/codex-test/) | 把无头/无人值守的浏览器冒烟或 e2e 测试卸载给 Codex CLI — Playwright 优先（隔离浏览器），可改代码并重跑，报告 PASS/FAIL |
 | [ask-chatgpt-pro](skills/ask-chatgpt-pro/) | 在 ChatGPT 浏览器界面咨询 GPT Pro 模型，用于重要规格、架构/迁移决策、对比、带来源的研究或批判性评审，并在本地验证适配 |
 | [fleet-review](skills/fleet-review/) | 派出 10〜15 个只读子代理并行审计代码库，纯计划阶段、语言无关 |
-| [team](skills/team/) | 编排代理团队并行实施：拆解 → tmux 面板生成队员 → 整合输出 |
+| [team](skills/team/) | 编排代理团队并行实施：拆解 → 启动具名且分工明确的子代理 → 整合输出 |
+| [claude-context-sync](skills/claude-context-sync/) | 将 Claude 全局/项目上下文及选定记忆单向脱敏同步到 Codex 安全备忘录 |
 | [finish-translation](skills/finish-translation/) | 自动检测 i18n 框架，传播 / 审计 / 扫描全部 locale 的翻译与硬编码字符串 |
 | [ask-grok](skills/ask-grok/) | 用官方 Grok CLI（订阅 OAuth，无需 API key）向 Grok（xAI）查询实时 Web 和 X/Twitter 信息 — 最新发布、突发新闻、社区风向，回答连同来源链接原样展示 |
 | [cdp-chrome](skills/cdp-chrome/) | 在 Chrome 136+ 上让 Chrome DevTools（CDP）自动化无人值守运行 — 用 `--browserUrl` 连接专用的已登录 Chrome，从此不再弹「Allow remote debugging?」授权框；附 `cdp-chrome` 脚本（start / reseed / status / config）。仅 macOS |
@@ -87,6 +89,7 @@ npx skills add zytakeshi/admin-skills@chief
 - `/ask-chatgpt-pro` — 在 ChatGPT 浏览器界面咨询 GPT Pro 模型，处理高风险决策和研究
 - `/fleet-review` — 用 10〜15 个并行子代理审计代码库
 - `/team` — 启动代理团队实施多文件任务
+- `/claude-context-sync` — 将选定的 Claude 上下文同步到 Codex 安全备忘录
 - `/finish-translation` — 同步 / 审计所有 locale 的翻译
 - `/ask-grok` — 从 Grok 获取实时 Web / X 信息，连同来源原样展示
 - `/cdp-chrome` — 配置无人值守的 Chrome DevTools 自动化（专用已登录 Chrome，无授权弹窗）

@@ -17,7 +17,7 @@ A collection of sysadmin and DevOps skills for Claude Code. Automate deployments
 - **`/codex-test`** — Offload a headless/unattended browser smoke or e2e test to the Codex CLI. It drives an isolated Playwright browser (or attaches to a logged-in Chrome session when one's required), may fix code and re-run until the flow passes, streams progress, and reports a PASS/FAIL verdict plus any changes it made.
 - **`/ask-chatgpt-pro`** — Ask the strongest available GPT Pro model in the ChatGPT browser UI for high-stakes specs, architecture or migration decisions, comparisons, source-backed research, or critique — then verify and adapt the answer locally.
 - **`/fleet-review`** — Deploy 10–15 parallel read-only sub-agents to scan a codebase and produce a ranked audit report. Language-agnostic. Pure planning — no file modifications.
-- **`/team`** — Orchestrate parallel agent teams to implement plans, specs, or multi-file tasks. Decomposes the work, spawns scoped teammates in tmux panes, coordinates outputs.
+- **`/team`** — Orchestrate parallel agent teams to implement plans, specs, or multi-file tasks. Decomposes the work, spawns named, scoped sub-agents, coordinates outputs.
 - **`/finish-translation`** — Auto-detect your project's i18n framework (ARB, JSON/i18next, .strings, .xcstrings, gettext, YAML/Rails, Android XML, .resx) and propagate, audit, or scan for hardcoded strings.
 - **`/ask-grok`** — Consult Grok (xAI) for real-time web and X/Twitter knowledge using your existing X Premium / SuperGrok subscription (no API key). Routes "what's the latest on…", breaking news, newest tool versions, and "what are people saying on X about…" to Grok via the official Grok CLI, then shows the answer verbatim with its source links.
 - **`/cdp-chrome`** — Run Chrome DevTools (CDP) browser automation **unattended** on Chrome 136+ by attaching to a dedicated, already-logged-in Chrome instance via `--browserUrl` — so the native "Allow remote debugging?" consent dialog never appears and `chrome-devtools-mcp` / Puppeteer / Playwright stop hanging on connect. Bundles a `cdp-chrome` helper (start / reseed / status / config). macOS.
@@ -44,6 +44,7 @@ npx skills add zytakeshi/admin-skills@codex-test
 npx skills add zytakeshi/admin-skills@ask-chatgpt-pro
 npx skills add zytakeshi/admin-skills@fleet-review
 npx skills add zytakeshi/admin-skills@team
+npx skills add zytakeshi/admin-skills@claude-context-sync
 npx skills add zytakeshi/admin-skills@finish-translation
 npx skills add zytakeshi/admin-skills@ask-grok
 npx skills add zytakeshi/admin-skills@cdp-chrome
@@ -65,7 +66,8 @@ npx skills add zytakeshi/admin-skills@chief
 | [codex-test](skills/codex-test/) | Offload a headless/unattended browser smoke or e2e test to the Codex CLI — Playwright-first (isolated browser), may fix code and re-run, reports PASS/FAIL |
 | [ask-chatgpt-pro](skills/ask-chatgpt-pro/) | Consult the GPT Pro model in the ChatGPT browser UI for important specs, architecture/migration decisions, comparisons, source-backed research, or critique — then verify and adapt locally |
 | [fleet-review](skills/fleet-review/) | Deploy 10–15 parallel read-only sub-agents to audit a codebase. Pure planning, no file modifications. Language-agnostic |
-| [team](skills/team/) | Orchestrate parallel agent teams: decompose work, spawn scoped teammates in tmux panes, coordinate outputs |
+| [team](skills/team/) | Orchestrate parallel agent teams: decompose work, spawn named, scoped sub-agents, coordinate outputs |
+| [claude-context-sync](skills/claude-context-sync/) | Create a one-way, redacted sync from Claude global/project context and selected memory into Codex-safe notes |
 | [finish-translation](skills/finish-translation/) | Auto-detect your i18n framework and propagate / audit / scan for hardcoded strings across all locales |
 | [ask-grok](skills/ask-grok/) | Consult Grok (xAI) for real-time web + X/Twitter knowledge via the official Grok CLI (subscription OAuth, no API key) — latest releases, breaking news, social pulse, answers shown verbatim with source links |
 | [cdp-chrome](skills/cdp-chrome/) | Run Chrome DevTools (CDP) automation unattended on Chrome 136+ — attach to a dedicated, logged-in Chrome via `--browserUrl` so the "Allow remote debugging?" dialog never appears; bundles a `cdp-chrome` helper (start / reseed / status / config). macOS |
@@ -87,6 +89,7 @@ After installing, use the skills in Claude Code:
 - `/ask-chatgpt-pro` — consult the GPT Pro model in the ChatGPT browser UI for high-stakes decisions and research
 - `/fleet-review` — parallel codebase audit with 10–15 read-only sub-agents
 - `/team` — spawn an agent team to implement a multi-file task
+- `/claude-context-sync` — sync selected Claude context into Codex-safe memory notes
 - `/finish-translation` — sync / audit translations across all locales
 - `/ask-grok` — get live web / X answers from Grok, shown verbatim with sources
 - `/cdp-chrome` — set up unattended Chrome DevTools automation (dedicated logged-in Chrome, no permission dialog)
