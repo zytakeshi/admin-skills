@@ -25,7 +25,7 @@ import os
 import subprocess
 import sys
 
-ACCOUNTS = ("viraltech", "zyvista")
+ACCOUNTS = ("viraltech", "personal")
 FULL = 98
 STATE = os.environ.get("CODEX_SLOT_DIR") or os.path.expanduser("~/.local/state/review-lanes/slots")
 CAP_FILE = os.path.expanduser("~/.config/review-lanes/codex-max-concurrent")
@@ -90,9 +90,14 @@ class Locked:
 
 
 def parse_account(argv):
-    if not argv or argv[0] not in ACCOUNTS:
+    # An old local label resolves through ~/.config/review-lanes/account-aliases (account_label.py); its slot dir moves once.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import account_label
+    acct = account_label.resolve(argv[0]) if argv else ""
+    if acct not in ACCOUNTS:
         die(f"account must be one of {', '.join(ACCOUNTS)}")
-    return argv[0]
+    account_label.migrate(acct, lambda a: os.path.join(STATE, a))
+    return acct
 
 
 def cmd_run(argv):
