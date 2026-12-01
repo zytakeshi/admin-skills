@@ -42,6 +42,10 @@
 #   STALLED    wedged mid-run on a collab sub-agent tool call (diagnostics
 #              attached) — re-run with a no-collab-sub-agents prompt
 #   FAILED     never started (2x) or crashed without a result (diagnostics attached)
+#   ROUND_CAP  refused before launch: this session hit the review-round cap (codex-round-cap.sh, exit 6) —
+#              stop the loop and escalate the open P1 list; do NOT fall back to another reviewer
+#   COUNTER_ERROR refused before launch: the round counter could not be read/written/locked (exit 7) —
+#              fix ~/ops/state/codex-rounds and rerun; do NOT fall back to another reviewer
 #
 # Env overrides (mainly for tests):
 #   CODEX_GUARD_STARTUP   startup gate seconds   (default 120)
@@ -65,6 +69,27 @@ STATUS_FILE="/tmp/codex_status_${TASK_ID}.txt"
 for f in "$RESULT" "$EVENTS"; do
   [ -e "$f" ] && mv "$f" "$f.stale-$(date +%Y%m%d-%H%M%S)-$$"
 done
+
+# Round cap (2026-12-01): a review run past the per-session cap reports STATUS: ROUND_CAP (exit 6) and launches nothing.
+# The caller stops the loop and escalates; it never falls back to another reviewer to keep looping.
+CAP_SCRIPT="$(dirname "$0")/codex-round-cap.sh"
+# Runs AFTER the stale-result move above, so a refused round can never expose an older result (Codex review P1, 12-01).
+if [ ! -x "$CAP_SCRIPT" ]; then
+  # Missing helper = no cap at all: fail loud, launch nothing (Codex review 2, 12-01).
+  { echo "STATUS: COUNTER_ERROR"; echo "round cap helper missing or not executable: $CAP_SCRIPT"; } > "$STATUS_FILE"
+  echo "codex-guard: round cap helper missing or not executable ($CAP_SCRIPT): nothing launched"; echo "STATUS: COUNTER_ERROR"; exit 7
+else
+  cap_out="$("$CAP_SCRIPT" "$TASK_ID" "$@")"; cap_rc=$?
+  if [ "$cap_rc" = 6 ]; then
+    { echo "STATUS: ROUND_CAP"; echo "$cap_out"; } > "$STATUS_FILE"
+    echo "$cap_out"; echo "STATUS: ROUND_CAP"; exit 6
+  elif [ "$cap_rc" != 0 ]; then
+    # Counter broken (exit 7 or any other rc): fail loud, launch nothing (Codex review 12-01 P1). Not a lane failure:
+    # the caller fixes the state dir and reruns; it never falls back to another reviewer.
+    { echo "STATUS: COUNTER_ERROR"; echo "round cap rc=$cap_rc"; echo "$cap_out"; } > "$STATUS_FILE"
+    echo "$cap_out"; echo "STATUS: COUNTER_ERROR"; exit 7
+  fi
+fi
 
 STARTUP_TIMEOUT="${CODEX_GUARD_STARTUP:-120}"
 POLL="${CODEX_GUARD_POLL:-10}"

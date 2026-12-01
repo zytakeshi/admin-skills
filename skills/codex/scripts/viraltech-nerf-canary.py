@@ -11,19 +11,19 @@ files = a fake pass). Every run appends one JSONL row; then the state file is re
   otherwise the previous state holds (one lucky pass after idle is not a recovery).
 codex-viraltech.sh reads the state file and exits 94 while nerfed, so /codex goes to lane 2.
 viraltech marks fast (founder 2026-10-20: "when this happens we should mark that account as nerfed
-until it is not" — a wrong answer, or "Selected model is at capacity" on viraltech while zyvista
+until it is not" — a wrong answer, or "Selected model is at capacity" on viraltech while personal
 answered the same model 11/11): one run with a wrong answer or a capacity error marks it nerfed at
 once, and one all-correct run clears it. This replaces, for viraltech only, the 10-19 rule that
-capacity does not count. zyvista keeps the old rule: only answers judge it, and a run that ended in an error — capacity, timeout, or a local config error such as
+capacity does not count. personal keeps the old rule: only answers judge it, and a run that ended in an error — capacity, timeout, or a local config error such as
 Daybreak left on (verdict config_error, named in the Telegram DM) — is not judged; it counts toward
 neither a nerf nor a clear. The state is replayed from the whole log on every run, so a change in
 this rule also corrects a state that older rows set.
 Usage: viraltech-nerf-canary.py            (one canary run + state update)
        viraltech-nerf-canary.py --state-only  (recompute the state from the log, no request)
-       viraltech-nerf-canary.py --account zyvista  (founder 2026-10-10: same canary on the default
-         ~/.codex login; codex-zyvista.sh reads its state and skips lane 2 while nerfed. Model and effort come from
-         ~/.config/review-lanes/zyvista-canary-model ("<model> <effort>"); the login must be the email
-         in ~/.config/review-lanes/codex-zyvista-email, else the row is an error and no request is sent.)
+       viraltech-nerf-canary.py --account personal  (founder 2026-10-10: same canary on the default
+         ~/.codex login; codex-personal.sh reads its state and skips lane 2 while nerfed. Model and effort come from
+         ~/.config/review-lanes/personal-canary-model ("<model> <effort>"); the login must be the email
+         in ~/.config/review-lanes/codex-personal-email, else the row is an error and no request is sent.)
 """
 import datetime as dt
 import json
@@ -35,22 +35,27 @@ import tempfile
 import time
 
 STATE_DIR = os.environ.get("VT_CANARY_STATE_DIR") or os.path.expanduser("~/.local/state/review-lanes")
-ACCOUNT = sys.argv[sys.argv.index("--account") + 1] if "--account" in sys.argv else "viraltech"
-if ACCOUNT not in ("viraltech", "zyvista"):
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import account_label  # noqa: E402 - an old local label resolves via ~/.config/review-lanes/account-aliases; files move once
+ACCOUNT = account_label.resolve(sys.argv[sys.argv.index("--account") + 1] if "--account" in sys.argv else "viraltech")
+if ACCOUNT not in ("viraltech", "personal"):
     sys.exit(f"viraltech-nerf-canary: unknown account {ACCOUNT!r}")
-LOG = os.path.join(STATE_DIR, f"{ACCOUNT}-canary.jsonl")
-STATE = os.path.join(STATE_DIR, f"{ACCOUNT}-nerf-state.json")
 CFG = os.path.expanduser("~/.config/review-lanes")
+LOG = account_label.migrate(ACCOUNT, lambda a: os.path.join(STATE_DIR, f"{a}-canary.jsonl"))
+STATE = account_label.migrate(ACCOUNT, lambda a: os.path.join(STATE_DIR, f"{a}-nerf-state.json"))
+if ACCOUNT == "personal":
+    account_label.migrate(ACCOUNT, lambda a: os.path.join(CFG, f"codex-{a}-email"))
+    account_label.migrate(ACCOUNT, lambda a: os.path.join(CFG, f"{a}-canary-model"))
 WRAPPER = os.path.expanduser("~/.claude/skills/codex/scripts/codex-viraltech.sh")
 WINDOW_H, MIN_RUNS, MIN_SPAN_H = 7, 3, 5  # fits the 3h launchd interval (quiet mode, 2026-10-10)
-# zyvista runs twice a day (09:05 and 21:05 JST), so 3 runs never fit in 7 h and it could never be
-# marked nerfed. Founder 2026-10-13: pause a nerfed account from the review lanes — zyvista is
-# nerfed after 2 failed runs in a row (about 12 h); codex-zyvista.sh then skips lane 2. The band is
+# personal runs twice a day (09:05 and 21:05 JST), so 3 runs never fit in 7 h and it could never be
+# marked nerfed. Founder 2026-10-13: pause a nerfed account from the review lanes — personal is
+# nerfed after 2 failed runs in a row (about 12 h); codex-personal.sh then skips lane 2. The band is
 # wide because launchd fires a slot late after sleep (01:11Z on 10-11 for the 00:05Z slot): a run up
 # to ~5 h late still pairs with its neighbour; the 6 h span keeps two catch-up runs from counting.
-if ACCOUNT == "zyvista":
+if ACCOUNT == "personal":
     WINDOW_H, MIN_RUNS, MIN_SPAN_H = 18, 2, 6
-# viraltech: one all-correct run clears the nerf (founder 2026-10-11); zyvista keeps 2 passes in a row.
+# viraltech: one all-correct run clears the nerf (founder 2026-10-11); personal keeps 2 passes in a row.
 CLEAR_PASSES = 1 if ACCOUNT == "viraltech" else 2
 # viraltech (founder 2026-10-20): one failed run marks it nerfed at once; a capacity error is a fail.
 FAST_NERF = ACCOUNT == "viraltech"
@@ -105,9 +110,9 @@ def run_canary():
     row = {"ts": now().isoformat(timespec="seconds")}
     flags = ["--disable", "memories", "--disable", "shell_tool", "--ephemeral", "--skip-git-repo-check",
              "-s", "read-only", "--json"]
-    if ACCOUNT == "zyvista":
-        want = open(os.path.join(CFG, "codex-zyvista-email")).read().split()[0]
-        model, effort = open(os.path.join(CFG, "zyvista-canary-model")).read().split()[:2]
+    if ACCOUNT == "personal":
+        want = open(os.path.join(CFG, "codex-personal-email")).read().split()[0]
+        model, effort = open(os.path.join(CFG, "personal-canary-model")).read().split()[:2]
         got = login_email(os.path.expanduser("~/.codex/auth.json"))
         row.update(account=got, model=model, effort=effort)
         if got != want:
@@ -119,7 +124,7 @@ def run_canary():
     # The first answers after idle can be good for a few minutes (founder 2026-10-10; relay hours
     # showed up to 5 passes in the first ~4 min, viraltech passed at 13:16 and failed at 13:22). So
     # one warm-up question is logged but not judged, then we wait WARMUP_GAP_S, then the burst counts.
-    zm, ze = (model, effort) if ACCOUNT == "zyvista" else (None, None)
+    zm, ze = (model, effort) if ACCOUNT == "personal" else (None, None)
     # viraltech (founder 2026-10-23): ~/.config/review-lanes/viraltech-canary-model holds
     # "<model> <effort> [<fallback model>]"; medium is enough for the check, and a request that hits
     # "at capacity" is asked again once on the fallback model. No file = the wrapper's review profile.
@@ -154,8 +159,8 @@ def run_canary():
         if STRICT and one.get("answer") != "21":
             break  # first wrong answer or error ends the run: fewer requests on a nerfed account
     row.update(secs=round(time.time() - t0, 1), answers=answers, reasoning_tokens=tokens)
-    # zyvista: majority, not unanimity — a healthy account at medium effort still misses about 1 in 10
-    # (zyvista 21/21/29 on 2026-10-10), while nerfed bursts score 0 of 3.
+    # personal: majority, not unanimity — a healthy account at medium effort still misses about 1 in 10
+    # (personal 21/21/29 on 2026-10-10), while nerfed bursts score 0 of 3.
     good = sum(a == "21" for a in answers)
     wrong = [a for a in answers if a is not None and a != "21"]
     if STRICT:
@@ -179,7 +184,7 @@ def ask_once(model, effort, flags):
     one = {}
     with tempfile.TemporaryDirectory(prefix=f"{ACCOUNT}-canary-") as d:
         out = os.path.join(d, "answer.txt")
-        if ACCOUNT == "zyvista":
+        if ACCOUNT == "personal":
             cmd = ["codex", "exec", "-m", model, "-c", f"model_reasoning_effort={effort}", *flags, "-C", d, "-o", out, PROMPT]
             env = {k: v for k, v in os.environ.items() if k != "CODEX_HOME"}
         else:

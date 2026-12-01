@@ -77,7 +77,7 @@ for a in "$@"; do
   [[ "$a" == "-m" || "$a" == "--model" || "$a" == --model=* ]] && HAS_M=1
   [[ "$a" == model_reasoning_effort=* ]] && HAS_E=1
   if [[ ( ( "$PREV" == "-m" || "$PREV" == "--model" ) && "$a" == *daybreak* ) || "$a" == --model=*daybreak* ]]; then
-    echo "codex-viraltech: caller asked for '${a#--model=}', but daybreak models are not on the viraltech account — use lane 2 (zyvista) for daybreak" >&2; exit 93
+    echo "codex-viraltech: caller asked for '${a#--model=}', but daybreak models are not on the viraltech account — use lane 2 (personal) for daybreak" >&2; exit 93
   fi
   PREV="$a"
 done
@@ -89,7 +89,7 @@ echo "codex-viraltech: account=$GOT model=${MODEL:-default} effort=${EFFORT:-def
 # Concurrency cap (founder 2026-10-25): codex-slot.py takes one of 5 slots for this account, then
 # execs codex in the same process; a full account exits 98 and the caller goes to lane 2. The canary
 # is exempt from the refusal (a refused canary run would read as a nerf) but still holds a slot.
-SLOT=(python3 "$(dirname "${BASH_SOURCE[0]}")/codex-slot.py" run viraltech --next "lane 2 (zyvista)")
+SLOT=(python3 "$(dirname "${BASH_SOURCE[0]}")/codex-slot.py" run viraltech --next "lane 2 (personal)")
 [[ "${CODEX_VT_CANARY:-0}" == "1" ]] && SLOT+=(--force)
 if [[ "${1:-}" == "exec" ]]; then
   shift
