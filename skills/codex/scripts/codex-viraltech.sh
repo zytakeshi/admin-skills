@@ -93,6 +93,9 @@ SLOT=(python3 "$(dirname "${BASH_SOURCE[0]}")/codex-slot.py" run viraltech --nex
 [[ "${CODEX_VT_CANARY:-0}" == "1" ]] && SLOT+=(--force)
 if [[ "${1:-}" == "exec" ]]; then
   shift
+  # 12-03 chief: rotate across the 2 Plus accounts unless CODEX_ROT_OFF=1
+  [[ -z ${CODEX_ROT_OFF:-} ]] && exec "${SLOT[@]}" -- env -u CODEX_HOME $HOME/bin/codex-rot exec ${EXTRA[@]+"${EXTRA[@]}"} "$@"
   exec "${SLOT[@]}" -- env CODEX_HOME="$VT_HOME" codex exec ${EXTRA[@]+"${EXTRA[@]}"} "$@"
 fi
+[[ -z ${CODEX_ROT_OFF:-} ]] && exec "${SLOT[@]}" -- env -u CODEX_HOME $HOME/bin/codex-rot "$@"
 exec "${SLOT[@]}" -- env CODEX_HOME="$VT_HOME" codex "$@"
