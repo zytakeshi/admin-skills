@@ -59,7 +59,7 @@ npx skills add zytakeshi/admin-skills@chief
 |--------|------|
 | [deploy](skills/deploy/) | SSH/SCP でリモートサーバーにデプロイ。バックアップ、差分検出、キャッシュクリア、スモークテスト付き |
 | [commit-push](skills/commit-push/) | 変更を分析し、コミットメッセージを生成、ステージ・コミット・プッシュを一括実行 |
-| [create-pr](skills/create-pr/) | PR の全ライフサイクルを自動化: コミット、プッシュ、PR 作成、Codex レビュー待機、修正、マージ |
+| [create-pr](skills/create-pr/) | PR の全ライフサイクルを自動化: コミット、プッシュ、PR 作成、Codex レビュー待機、修正。マージは、最初の依頼で明示されているか、ユーザーの承認を得た場合にのみ実行 |
 | [html](skills/html/) | 単一ファイルのアニメーション HTML 解説 — ライト／ダーク自動切替、英語・簡体字中国語・日本語、標準では外部依存なし |
 | [codex](skills/codex/) | OpenAI Codex CLI へのブリッジ。コードレビュー・設計相談・セキュリティ監査・セカンドオピニオン。イベントを記録し、要求時にライブ進捗を配信 |
 | [codexloop](skills/codexloop/) | Codex を使った反復レビュー＆修正ループ。きれいになるか正直な合意不能点まで継続 |
