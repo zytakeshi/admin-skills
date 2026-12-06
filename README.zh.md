@@ -59,7 +59,7 @@ npx skills add zytakeshi/admin-skills@chief
 |------|------|
 | [deploy](skills/deploy/) | 通过 SSH/SCP 部署到远程服务器，自带备份、差异检测、缓存清理和冒烟测试 |
 | [commit-push](skills/commit-push/) | 分析改动，生成 commit message，一键暂存、提交、推送 |
-| [create-pr](skills/create-pr/) | PR 全生命周期自动化：提交、推送、创建 PR、等待 Codex 审查、修复问题、合并 |
+| [create-pr](skills/create-pr/) | PR 全生命周期自动化：提交、推送、创建 PR、等待 Codex 审查、修复问题。仅在原始请求明确要求合并或用户确认后才合并 |
 | [html](skills/html/) | 生成单文件动画 HTML 讲解页 — 自动适配明暗主题、英语/简中/日语内容、默认无外部依赖 |
 | [codex](skills/codex/) | 桥接 OpenAI Codex CLI，做代码审查、设计咨询、安全审计与第二意见，记录事件，按需实时推送进度 |
 | [codexloop](skills/codexloop/) | 用 Codex 做迭代审查＋修复循环，直到代码干净或双方达成诚实分歧 |

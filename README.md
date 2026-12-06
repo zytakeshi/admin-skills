@@ -59,7 +59,7 @@ npx skills add zytakeshi/admin-skills@chief
 |-------|-------------|
 | [deploy](skills/deploy/) | Deploy files to remote servers via SSH/SCP with mandatory backup, drift detection, cache clearing, and smoke testing |
 | [commit-push](skills/commit-push/) | Analyze changes, generate a commit message, stage, commit, and push in one step |
-| [create-pr](skills/create-pr/) | Full PR lifecycle: commit, push, create PR, wait for Codex review, fix issues, and merge |
+| [create-pr](skills/create-pr/) | Full PR lifecycle: commit, push, create PR, wait for Codex review, fix issues, and merge with explicit user authorization (in the original request or at confirmation) |
 | [html](skills/html/) | Build a single animated HTML explainer — automatic light/dark appearance, EN/ZH/JA content, zero external dependencies by default |
 | [codex](skills/codex/) | Bridge to OpenAI Codex CLI for code review, design consultation, security audits, and second opinions — with captured events and opt-in live progress |
 | [codexloop](skills/codexloop/) | Iterative review-and-fix loop with Codex: review → fix → re-review until clean or honest impasse |
